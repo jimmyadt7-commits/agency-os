@@ -28,7 +28,7 @@ export const kf = (t:number,k:[number,number][],e:(x:number)=>number=E.io) => { 
 export const spr = (t:number,t0=0,f=2.4,z=.62) => { const x=t-t0; if(x<=0)return 0; const w=2*Math.PI*f, wd=w*Math.sqrt(1-z*z); return 1-Math.exp(-z*w*x)*(Math.cos(wd*x)+(z*w/wd)*Math.sin(wd*x)); };
 export const rnd = (n:number) => { let x=Math.imul((n|0)+0x6D2B79F5,0x9E3779B1); x=Math.imul(x^(x>>>15),x|1); x^=x+Math.imul(x^(x>>>7),x|61); return ((x^(x>>>14))>>>0)/4294967296; };
 export const wob = (t:number,s=0,f=.35) => Math.sin(t*f*6.283+s*12.9)*.6+Math.sin(t*f*3.7+s*7.1)*.4;
-export const S: React.FC<{a:number;b:number;children:React.ReactNode;z?:number}> = ({a,b,children,z}) => { const {fps}=useVideoConfig(); return <Sequence from={Math.round(a*fps)} durationInFrames={Math.max(1,Math.round(b*fps)-Math.round(a*fps))} style={{zIndex:z}}>{children}</Sequence>; };
+export const S: React.FC<{a:number;b:number;children:React.ReactNode;z?:number}> = ({a,b,children,z}) => { const {fps}=useVideoConfig(); return <Sequence from={Math.round(a*fps)} durationInFrames={Math.max(1,Math.round(b*fps)-Math.round(a*fps))} style={{zIndex:z,isolation:"isolate"}}>{children}</Sequence>; };
 export const Box: React.FC<React.HTMLAttributes<HTMLDivElement>&{x?:number;y?:number;w?:number|string;h?:number|string;c?:boolean}> = ({x=0,y=0,w,h,c,style,...r}) => <div {...r} style={{position:'absolute',left:x,top:y,width:w,height:h,...(c?{transform:'translate(-50%,-50%)'}:{}),...style}}/>;
 export const Pic: React.FC<{src:string;style?:React.CSSProperties;fit?:'cover'|'contain'}> = ({src,style,fit='cover'}) => <Img src={staticFile(src)} style={{width:'100%',height:'100%',objectFit:fit,display:'block',...style}}/>;
 // ---- type ----
