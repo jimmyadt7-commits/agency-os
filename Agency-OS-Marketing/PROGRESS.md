@@ -31,3 +31,8 @@ scripts/cola.sh <mudos> <audio> "v30 v26 v29" 4         # render, unión y revis
 ```
 
 Las poses 3D (`public/atlas`) se generan con `04-Motion-Graphics/blender` y se convierten con `scripts/atlas.py`.
+
+## Voz de la campaña
+- Voz elegida: David con acento latino neutro (ElevenLabs). Los 30 textos están listos en `09-Audio/voz/locuciones-david.json`.
+- Pendiente: grabar las 30 locuciones cuando haya un plan de ElevenLabs con licencia comercial, y volver a mezclar con `scripts/voz_externa.py`.
+- Las versiones `con-voz` hechas hasta ahora llevan la voz anterior, ya descartada: no publicarlas.
