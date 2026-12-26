@@ -1,0 +1,12 @@
+import React from 'react';
+import {AbsoluteFill, Composition, registerRoot, useVideoConfig} from 'remotion';
+import {Caps, Grain, Cap, C, useT} from './lib/core';
+import {VIDEOS} from './videos';
+import {V as V30w} from './ancho/v30w';
+import vo from './lib/vo.json';
+import type {Meta} from './lib/types';
+const caps=(m:Meta):Cap[]=>m.vo.map((v,i)=>[v[0],v[0]+((vo as any)[m.id]?.[i]??(v[2]-v[0]))+.22,v[1],v[3]] as any).filter((c:any)=>c[3]!==0).map((c:any)=>[c[0],c[1],c[2].replace(/Agency Ó Ese/g,'Agency OS')]);
+const Wrap: React.FC<{m:Meta;V:React.FC}> = ({m,V}) => { const {height,width}=useVideoConfig(); const dy=height===1350?-246:0; return <AbsoluteFill style={{background:C.bg,overflow:'hidden'}}><div style={{position:'absolute',left:(width-1080)/2,top:dy,width:1080,height:1920}}><V/><Grain/><Caps caps={caps(m)} y={m.capY}/></div></AbsoluteFill>; };
+const Ancho: React.FC = () => { const m=VIDEOS.find(v=>v.meta.id==='v30')!.meta; const t=useT(); return <AbsoluteFill style={{background:C.bg,overflow:'hidden'}}><V30w/><Grain/><div style={{position:'absolute',left:t>10&&t<21.5?-40:420,top:t>10&&t<21.5?-20:5,width:1080,height:1080}}><Caps caps={caps(m)} y={965}/></div></AbsoluteFill>; };
+const Root: React.FC = () => <><Composition id="v30-169" component={Ancho} durationInFrames={1950} fps={60} width={1920} height={1080}/>{VIDEOS.map(({meta:m,V})=>{ const d=Math.round(m.bars*4*60/m.bpm*60); const Cx:React.FC=()=><Wrap m={m} V={V}/>; return <React.Fragment key={m.id}><Composition id={m.id} component={Cx} durationInFrames={d} fps={60} width={1080} height={1920}/><Composition id={m.id+'-45'} component={Cx} durationInFrames={d} fps={60} width={1080} height={1350}/></React.Fragment>; })}</>;
+registerRoot(Root);

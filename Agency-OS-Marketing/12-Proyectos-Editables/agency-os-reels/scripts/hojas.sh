@@ -1,0 +1,3 @@
+#!/bin/bash
+# varias hojas de contacto en paralelo:  hojas.sh salida ancho id=tiempos ...
+o=$1; w=$2; shift 2; node scripts/render.mjs paquete >/dev/null 2>&1; for a in "$@"; do timeout 170 node scripts/render.mjs hoja ${a%%=*} ${a#*=} $o/h_${a%%=*}.jpg $w 2>&1 | grep -vE "emory|docker|lower" | cut -c1-260 | head -6 & done; wait

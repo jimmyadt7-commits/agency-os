@@ -1,0 +1,12 @@
+{
+  "marca": "Agency OS",
+  "actualizado": "2026-12-26",
+  "uso": "Fuente única de contactos. Los renders la leen al compilar: cambiá un dato acá y volvé a renderizar.",
+  "whatsapp": { "visible": "+502 3056 2816", "e164": "50230562816", "url": "https://wa.me/50230562816", "estado": "verificado", "fuente": "sitio publicado, repositorio y pieza social de la marca", "en_videos": true },
+  "instagram": { "visible": "@jadt_3_", "url": "https://www.instagram.com/jadt_3_/", "estado": "indicado por el propietario", "fuente": "brief de campaña", "en_videos": true },
+  "correo": { "visible": "agencyos333@gmail.com", "estado": "verificado", "fuente": "sitio publicado y repositorio", "en_videos": true },
+  "web": { "visible": "jimmyadt7-commits.github.io/agency-os", "url": "https://jimmyadt7-commits.github.io/agency-os/", "estado": "verificado (responde 200)", "fuente": "GitHub Pages", "en_videos": true },
+  "facebook": { "estado": "sin nombre de usuario público verificado", "en_videos": false },
+  "tiktok": { "estado": "sin verificar desde el perfil público", "en_videos": false },
+  "portafolio": { "estado": "sin sitio de portafolio activo; se usa el sitio web", "en_videos": false }
+}

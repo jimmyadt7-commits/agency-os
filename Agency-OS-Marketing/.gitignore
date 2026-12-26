@@ -1,0 +1,20 @@
+# el repositorio es público: aquí no van videos finales, capturas de clientes ni estrategia interna
+node_modules/
+05-Videos-Finales/
+06-Portadas/
+07-Guiones/
+08-Copys/
+10-Calendario/
+11-Variantes-AB/
+09-Audio/**/*.wav
+03-Proyectos-Reales/**/*.jpg
+12-Proyectos-Editables/material/
+12-Proyectos-Editables/agency-os-reels/public/atlas/
+12-Proyectos-Editables/agency-os-reels/public/pasos/
+12-Proyectos-Editables/agency-os-reels/public/cap/
+12-Proyectos-Editables/agency-os-reels/public/brand/
+12-Proyectos-Editables/agency-os-reels/public/ph/
+12-Proyectos-Editables/agency-os-reels/cues.json
+14-Reportes/
+13-Control-Calidad/*.jpg
+__pycache__/
