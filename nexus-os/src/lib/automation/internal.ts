@@ -65,7 +65,7 @@ export const ROUTINES: Record<string, (ctx: Ctx) => Promise<Out>> = {
     } catch { /* se conservan las reglas locales */ }
     await as(ctx, async (tx) => { for (const [id, l] of labels) await tx`update nexus.emails set label = ${l} where id = ${id}`; });
     const count = LABELS.map((l) => [l, [...labels.values()].filter((x) => x === l).length] as const).filter(([, n]) => n);
-    return { cantidad: xs.length, texto: `Clasifiqué ${xs.length} correo(s) con ${how}: ${count.map(([l, n]) => `${l} ${n}`).join(", ")}.` };
+    return { cantidad: xs.length, texto: `Clasifiqué ${xs.length} ${xs.length === 1 ? "correo" : "correos"} con ${how}: ${count.map(([l, n]) => `${l} ${n}`).join(", ")}.` };
   },
   async respaldo(ctx) { const b = await backup(ctx); await audit(ctx, "respaldo", "backups", b.id, { filas: b.rows }); return { cantidad: b.rows, texto: `Respaldo cifrado de ${b.rows} registros (${Math.ceil(b.bytes / 1024)} KB).` }; },
 };

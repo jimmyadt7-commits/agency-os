@@ -1,0 +1,38 @@
+# NEXUS OS local. Uso: npm run setup && docker compose up -d --build
+# Los puertos sólo escuchan en este equipo (127.0.0.1).
+name: nexus-os
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nexus
+      POSTGRES_PASSWORD: ${NEXUS_DB_PASSWORD:?Ejecuta primero «npm run setup»}
+      POSTGRES_DB: nexus
+    volumes: [db:/var/lib/postgresql/data]
+    ports: ["127.0.0.1:${NEXUS_DB_PORT:-5432}:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexus"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://nexus:${NEXUS_DB_PASSWORD}@db:5432/nexus
+      NEXUS_MASTER_KEY: ${NEXUS_MASTER_KEY:?Falta NEXUS_MASTER_KEY}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      NEXUS_SETUP_TOKEN: ${NEXUS_SETUP_TOKEN:-}
+      NEXUS_CRON_SECRET: ${NEXUS_CRON_SECRET:-}
+    volumes: [data:/data]
+    ports: ["127.0.0.1:3000:3000"]
+    # Permite alcanzar n8n, Ollama o ComfyUI de este equipo como http://host.docker.internal:PUERTO
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+volumes:
+  db:
+  data:

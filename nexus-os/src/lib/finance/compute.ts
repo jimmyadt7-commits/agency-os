@@ -78,7 +78,7 @@ function summarize(d: FinanceData, now: string, usd: number, scope?: string) {
   const avgIncome = avg("income"), avgExpense = avg("expense");
   const projection = full.length ? Array.from({ length: 6 }, (_, i) => ({ month: addMonths(start, i + 1), balance: r2(available + (avgIncome - avgExpense) * (i + 1)) })) : [];
   const method = full.length
-    ? `Promedio de ${full.length} mes(es) completo(s) con datos: ingresos ${money(avgIncome)} − gastos ${money(avgExpense)} = ${money(avgIncome - avgExpense)} al mes, sumado al saldo disponible de ${money(available)}.`
+    ? `Promedio de ${full.length === 1 ? "un mes completo" : `${full.length} meses completos`} con datos: ingresos ${money(avgIncome)} − gastos ${money(avgExpense)} = ${money(avgIncome - avgExpense)} al mes, sumado al saldo disponible de ${money(available)}.`
     : "Hace falta al menos un mes completo con movimientos para proyectar.";
 
   return { now, scope: scope ?? "todo", usd, available, unassigned, accounts, month, prev, months, categories, budgets, owed, receivable, assets, netWorth, subsMonthly, installments, mrr, payments, projection, method, avgIncome, avgExpense, monthsUsed: full.length,
@@ -97,7 +97,7 @@ function advise(f: Base): Insight[] {
   const out: Insight[] = [], m = f.month, M = money;
   if (!m.n && !f.monthsUsed) return out;
   const late = f.payments.filter((p) => p.days < 0 && p.direction === "pagar");
-  if (late.length) out.push({ tone: "bad", title: `${late.length} pago(s) vencido(s)`, detail: `Atiende primero ${late[0]!.name}, vencido el ${fmtDate(late[0]!.day)}.`, calc: late.map((p) => `${p.name} ${M(p.amount)}`).join(" + ") + ` = ${M(late.reduce((s, p) => s + p.amount, 0))}` });
+  if (late.length) out.push({ tone: "bad", title: late.length === 1 ? "Un pago vencido" : `${late.length} pagos vencidos`, detail: `Atiende primero ${late[0]!.name}, vencido el ${fmtDate(late[0]!.day)}.`, calc: late.map((p) => `${p.name} ${M(p.amount)}`).join(" + ") + ` = ${M(late.reduce((s, p) => s + p.amount, 0))}` });
   const soon = f.payments.filter((p) => p.direction === "pagar" && p.days >= 0 && p.days <= 15), due = soon.reduce((s, p) => s + p.amount, 0);
   if (due > 0 && due > f.available) out.push({ tone: "bad", title: "Tu saldo no cubre los próximos 15 días", detail: "Prioriza los pagos con interés o mora y adelanta algún cobro pendiente.", calc: `Por pagar ${M(due)} − disponible ${M(f.available)} = faltan ${M(due - f.available)}` });
   if (m.income > 0) {
@@ -115,7 +115,7 @@ function advise(f: Base): Insight[] {
   const spend = f.avgExpense || m.expense;
   if (spend > 0 && f.available > 0) {
     const cover = Math.round((f.available / spend) * 10) / 10;
-    out.push({ tone: cover >= 3 ? "good" : "warn", title: `Tu saldo cubre ${cover} mes(es) de gastos`, detail: cover >= 3 ? "Ya tienes un fondo de emergencia básico." : `Para 3 meses te faltan ${M(Math.max(0, spend * 3 - f.available))}.`, calc: `${M(f.available)} ÷ ${M(spend)} = ${cover}` });
+    out.push({ tone: cover >= 3 ? "good" : "warn", title: `Tu saldo cubre ${cover} ${cover === 1 ? "mes" : "meses"} de gastos`, detail: cover >= 3 ? "Ya tienes un fondo de emergencia básico." : `Para 3 meses te faltan ${M(Math.max(0, spend * 3 - f.available))}.`, calc: `${M(f.available)} ÷ ${M(spend)} = ${cover}` });
   }
   for (const b of f.budgets.filter((x) => x.pct >= 80).slice(0, 2)) out.push({ tone: b.pct > 100 ? "bad" : "warn", title: `${b.name}: ${b.pct}% del presupuesto`, detail: b.left >= 0 ? `Te quedan ${M(b.left)} este mes.` : `Te pasaste por ${M(-b.left)}.`, calc: `${M(b.used)} ÷ ${M(b.limit)} = ${b.pct}%` });
   if (f.subsMonthly > 0 && income > 0 && f.subsMonthly / income > 0.05) out.push({ tone: "warn", title: "Revisa tus suscripciones", detail: "Cancela las que no usaste este mes.", calc: `${M(f.subsMonthly)} al mes × 12 = ${M(f.subsMonthly * 12)} al año` });

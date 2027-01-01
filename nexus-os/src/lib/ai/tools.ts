@@ -145,7 +145,7 @@ export const TOOLS = {
     run: async (ctx) => {
       const b = await business(ctx);
       if (!b.open && !b.closed && !b.projects.length && !b.income && !b.expense && !b.prospects.length) return { text: "Agency OS todavía no tiene datos en NEXUS. Empieza agregando prospectos, oportunidades o proyectos.", link: "/agency" };
-      return { text: [`**Mes en curso:** ingresos ${money(b.income)}, gastos ${money(b.expense)}${b.margin !== null ? `, margen ${b.margin}%` : ""}.`, `**Pipeline:** ${b.open} oportunidad(es) por ${money(b.pipeline)}; ponderado ${money(Math.round(b.weighted))}.`, `**Cierre:** ${b.winRate === null ? "sin oportunidades cerradas" : `${b.winRate}% de ${b.closed} cerradas`}. **Recurrente:** ${money(Math.round(b.mrr))} al mes.`,
+      return { text: [`**Mes en curso:** ingresos ${money(b.income)}, gastos ${money(b.expense)}${b.margin !== null ? `, margen ${b.margin}%` : ""}.`, `**Pipeline:** ${b.open} ${b.open === 1 ? "oportunidad abierta" : "oportunidades abiertas"} por ${money(b.pipeline)}; ponderado ${money(Math.round(b.weighted))}.`, `**Cierre:** ${b.winRate === null ? "sin oportunidades cerradas" : `${b.winRate}% de ${b.closed} cerradas`}. **Recurrente:** ${money(Math.round(b.mrr))} al mes.`,
         b.projects.length ? `**Proyectos activos**\n${L(b.projects.map((p) => `${p.name}: ${p.progress}%${p.due_on ? `, entrega ${relDay(p.due_on)}` : ""}`))}` : "", b.pendingInvoices ? `**Por cobrar en facturas:** ${money(b.pendingInvoices)}.` : "", b.stale.length ? `**Prospectos sin contacto hace 7+ días:** ${b.stale.map((c) => c.name).join(", ")}.` : ""].filter(Boolean).join("\n\n"), link: "/agency" };
     },
   }),

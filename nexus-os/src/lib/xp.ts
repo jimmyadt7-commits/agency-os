@@ -19,7 +19,7 @@ export async function award(ctx: Ctx, source: string, id: string, reason: string
 export const revoke = (ctx: Ctx, source: string, id: string) => as(ctx, (tx) => tx`delete from nexus.xp_events where source = ${source} and source_id = ${id}`);
 export const total = async (ctx: Ctx) => Number((await as(ctx, (tx) => tx`select coalesce(sum(points), 0)::int as n from nexus.xp_events`))[0]!.n);
 
-async function achievements(ctx: Ctx) {
+export async function achievements(ctx: Ctx) {
   const s = await stats(ctx);
   for (const a of ACHIEVEMENTS) {
     if (a.value(s) < a.goal) continue;
