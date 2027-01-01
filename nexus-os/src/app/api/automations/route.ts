@@ -1,0 +1,5 @@
+import { z } from "zod";
+import { as, audit } from "@/lib/db";
+import { route } from "@/lib/http";
+export const GET = route(async ({ ctx }) => as(ctx, async (tx) => ({ automations: await tx`select id, slug, name, description, enabled, graph, max_attempts, next_run_at, last_run_at, last_status, webhook_hash is not null as has_hook from nexus.automations order by created_at, name`, runs: await tx`select r.id, r.automation_id, r.trigger, r.status, r.steps, r.error, r.attempt, r.created_at, r.finished_at, a.name from nexus.automation_runs r join nexus.automations a on a.id = r.automation_id order by r.created_at desc limit 60` })));
+export const POST = route(async ({ ctx, body }) => { const b = await body(z.object({ name: z.string().trim().min(2).max(100) })), graph = { nodes: [{ id: "inicio", type: "disparador", x: 60, y: 160, data: { mode: "manual" } }], edges: [] }; const [a] = await as(ctx, (tx) => tx`insert into nexus.automations (name, graph) values (${b.name}, ${tx.json(graph)}) returning id`); await audit(ctx, "crear", "automations", a!.id, { titulo: b.name }); return a; });

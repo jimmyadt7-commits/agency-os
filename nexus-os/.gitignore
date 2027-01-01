@@ -1,0 +1,14 @@
+!.env.example
+*.tsbuildinfo
+.env
+.env.*
+.next
+.open-next
+.open-next/
+.wrangler
+backups
+backups/
+next-env.d.ts
+node_modules
+test-results
+test-results/

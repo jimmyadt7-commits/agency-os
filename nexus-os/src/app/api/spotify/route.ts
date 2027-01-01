@@ -1,0 +1,5 @@
+import { z } from "zod";
+import { connected, spotify } from "@/lib/integrations";
+import { route, AppError } from "@/lib/http";
+export const GET = route(async ({ ctx }) => { if (!(await connected(ctx, "spotify"))) return { connected: false }; const p = await spotify(ctx, ""); return { connected: true, playing: !!p?.is_playing, progress: p?.progress_ms ?? 0, duration: p?.item?.duration_ms ?? 0, title: p?.item?.name ?? null, artist: p?.item?.artists?.map((a: { name: string }) => a.name).join(", ") ?? null, art: p?.item?.album?.images?.[1]?.url ?? null, device: p?.device?.name ?? null }; });
+export const POST = route(async ({ ctx, body }) => { const { action } = await body(z.object({ action: z.enum(["play", "pause", "next", "previous"]) })); try { await spotify(ctx, `/${action}`, action === "play" || action === "pause" ? "PUT" : "POST"); } catch (e) { throw new AppError(e instanceof AppError && /404/.test(e.message) ? "Abre Spotify en algún dispositivo primero" : e instanceof AppError && /403/.test(e.message) ? "Spotify Premium es necesario para controlar la reproducción" : "Spotify no respondió", 502); } });

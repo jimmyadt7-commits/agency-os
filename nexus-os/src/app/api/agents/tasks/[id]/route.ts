@@ -1,0 +1,3 @@
+import { as, audit } from "@/lib/db";
+import { route, AppError } from "@/lib/http";
+export const DELETE = route<{ id: string }>(async ({ ctx, params }) => { const [t] = await as(ctx, async (tx) => { const r = await tx`update nexus.agent_tasks set status = 'cancelada', finished_at = now(), error = 'Detenida por ti' where id = ${params.id} and status in ('en_cola','ejecutando','esperando_aprobacion') returning title`; await tx`update nexus.approvals set status = 'rechazada', decided_at = now() where task_id = ${params.id} and status = 'pendiente'`; return r; }); if (!t) throw new AppError("La tarea ya terminó", 409); await audit(ctx, "detener tarea", "agent_tasks", params.id, { titulo: t.title }); });

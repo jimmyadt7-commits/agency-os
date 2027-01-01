@@ -1,0 +1,7 @@
+import { as } from "@/lib/db";
+import { route } from "@/lib/http";
+import { TOOLS, TOOL_NAMES } from "@/lib/ai/tools";
+export const GET = route(async ({ ctx }) => as(ctx, async (tx) => ({
+  tools: TOOL_NAMES.map((n) => ({ name: n, label: TOOLS[n].label, risk: TOOLS[n].risk, description: TOOLS[n].description })),
+  agents: await tx`select a.*, coalesce((select sum(cost) from nexus.ai_usage u where u.agent_id = a.id and u.created_at >= date_trunc('month', now() at time zone 'America/Guatemala') at time zone 'America/Guatemala'), 0) as spent, (select count(*)::int from nexus.agent_tasks t where t.agent_id = a.id and t.status = 'ejecutando') as running, (select count(*)::int from nexus.agent_tasks t where t.agent_id = a.id and t.status = 'en_cola') as queued, (select count(*)::int from nexus.agent_tasks t where t.agent_id = a.id and t.status = 'completada') as done, (select count(*)::int from nexus.agent_tasks t where t.agent_id = a.id and t.status = 'error') as failed from nexus.agents a order by a.created_at, a.slug`,
+  tasks: await tx`select t.id, t.title, t.instructions, t.status, t.result, t.error, t.steps, t.engine, t.cost, t.parent_id, t.created_at, t.started_at, t.finished_at, a.slug as agent, p.slug as parent_agent from nexus.agent_tasks t join nexus.agents a on a.id = t.agent_id left join nexus.agent_tasks pt on pt.id = t.parent_id left join nexus.agents p on p.id = pt.agent_id order by t.created_at desc limit 60` })));

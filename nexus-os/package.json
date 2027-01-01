@@ -1,0 +1,62 @@
+{
+  "name": "nexus-os",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NEXUS OS: sistema operativo personal inteligente",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:docs": "node scripts/schema-docs.mjs",
+    "worker": "tsx scripts/worker.ts",
+    "setup": "node scripts/setup.mjs",
+    "check": "npm run typecheck && npm run test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@fontsource-variable/inter": "^6.0.3",
+    "@fontsource-variable/jetbrains-mono": "^6.0.3",
+    "@fontsource-variable/space-grotesk": "^6.0.2",
+    "@phosphor-icons/react": "^2.1.10",
+    "@react-three/fiber": "^9.8.2",
+    "@simplewebauthn/browser": "^14.2.0",
+    "@simplewebauthn/server": "^14.2.1",
+    "@xyflow/react": "^13.1.0",
+    "clsx": "^2.1.1",
+    "exceljs": "^4.4.0",
+    "gsap": "^3.15.1",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "mammoth": "^1.13.1",
+    "motion": "^15.1.0",
+    "next": "^16.5.3",
+    "postgres": "^4.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-grid-layout": "^3.1.0",
+    "react-markdown": "^10.1.0",
+    "recharts": "^3.11.3",
+    "remark-gfm": "^4.0.1",
+    "swr": "^2.5.1",
+    "three": "^0.188.0",
+    "tsx": "^4.23.18",
+    "unpdf": "^3.1.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
