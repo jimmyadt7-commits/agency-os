@@ -4,7 +4,7 @@ import { money, monthly } from "../money";
 import type { Row } from "../db";
 
 export type FinanceData = { accounts: Row[]; transactions: Row[]; categories: Row[]; debts: Row[]; budgets: Row[]; subscriptions: Row[]; recurring: Row[]; savings: Row[]; assets: Row[]; invoices: Row[] };
-export type Payment = { id: string; kind: "deuda" | "suscripción" | "cobro" | "factura"; name: string; amount: number; day: string; direction: "pagar" | "cobrar"; days: number };
+export type Payment = { id: string; kind: "deuda" | "suscripción" | "cobro" | "factura"; name: string; amount: number; day: string; direction: "pagar" | "cobrar"; days: number; /** Monto y moneda originales, sin convertir. */ orig: number; currency: string };
 export type Insight = { tone: "good" | "warn" | "bad" | "violet"; title: string; detail: string; calc: string };
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
@@ -63,13 +63,13 @@ function summarize(d: FinanceData, now: string, usd: number, scope?: string) {
   const installments = r2(debts.filter((x) => x.kind !== "por_cobrar").reduce((s, x) => s + gtq(Math.min(x.installment ?? 0, x.balance), x.currency), 0));
   const rec = scope === "personal" ? [] : d.recurring.filter((r) => r.active);
   const mrr = r2(rec.reduce((s, x) => s + monthly(gtq(x.amount, x.currency), x.cycle), 0));
-  const pay = (id: string, kind: Payment["kind"], name: string, amount: number, day: string | null, direction: Payment["direction"]): Payment[] =>
-    day && amount > 0 ? [{ id, kind, name, amount: r2(amount), day, direction, days: diffDays(day, now) }] : [];
+  const pay = (id: string, kind: Payment["kind"], name: string, orig: number, currency: string, day: string | null, direction: Payment["direction"]): Payment[] =>
+    day && orig > 0 ? [{ id, kind, name, amount: r2(gtq(orig, currency)), day, direction, days: diffDays(day, now), orig: r2(orig), currency }] : [];
   const payments: Payment[] = [
-    ...debts.flatMap((x) => pay(x.id, "deuda", x.name, gtq(x.installment || x.balance, x.currency), x.next_due, x.kind === "por_cobrar" ? "cobrar" : "pagar")),
-    ...subs.flatMap((x) => pay(x.id, "suscripción", x.name, gtq(x.amount, x.currency), x.next_charge, "pagar")),
-    ...rec.flatMap((x) => pay(x.id, "cobro", x.name, gtq(x.amount, x.currency), x.next_charge, "cobrar")),
-    ...(scope === "personal" ? [] : d.invoices).flatMap((x) => pay(x.id, "factura", `${x.number} ${x.title}`, gtq(x.total - (x.advance_paid ? x.advance : 0), x.currency), x.due_on, "cobrar")),
+    ...debts.flatMap((x) => pay(x.id, "deuda", x.name, Math.min(x.installment || x.balance, x.balance), x.currency, x.next_due, x.kind === "por_cobrar" ? "cobrar" : "pagar")),
+    ...subs.flatMap((x) => pay(x.id, "suscripción", x.name, x.amount, x.currency, x.next_charge, "pagar")),
+    ...rec.flatMap((x) => pay(x.id, "cobro", x.name, x.amount, x.currency, x.next_charge, "cobrar")),
+    ...(scope === "personal" ? [] : d.invoices).flatMap((x) => pay(x.id, "factura", `${x.number} ${x.title}`, x.total - (x.advance_paid ? x.advance : 0), x.currency, x.due_on, "cobrar")),
   ].sort((a, b) => a.day.localeCompare(b.day));
 
   // Proyección: promedio de los últimos meses completos con datos
