@@ -11,3 +11,5 @@ export const compact = (n: number) => {
 export const num = (n: number | null | undefined) => f(0).format(Number(n ?? 0));
 /** Equivalente mensual de un cobro periódico. */
 export const monthly = (amount: number, cycle: string) => (cycle === "semanal" ? (amount * 52) / 12 : cycle === "anual" ? amount / 12 : amount);
+/** «1 tarea», «3 tareas». */
+export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

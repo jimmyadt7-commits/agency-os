@@ -3,7 +3,7 @@ import { as, audit, type Ctx, type Row } from "../db";
 import { AppError } from "../errors";
 import { finance } from "../finance";
 import { business, daySummary, planWeek } from "../insights";
-import { money } from "../money";
+import { count, money } from "../money";
 import { relDay, today } from "../time";
 import { connected, syncIntegration } from "../integrations";
 import { chat, checkBudget, pickProvider, recordUsage } from "../ai/providers";
@@ -42,7 +42,7 @@ export const ROUTINES: Record<string, (ctx: Ctx) => Promise<Out>> = {
   },
   async reporte_productividad(ctx) {
     const d = await daySummary(ctx);
-    return { cantidad: d.productivity ?? 0, texto: [d.productivity === null ? "Hoy no registraste actividad medible. Mañana es otra oportunidad." : `Productividad del día: ${d.productivity}%.`, ...d.factors.map((f) => `${f.label}: ${f.detail}`), d.doneToday.length ? `Completaste:\n${L(d.doneToday.map((t) => t.title))}` : "", d.overdue.length ? `Quedan ${d.overdue.length} tarea(s) vencida(s).` : ""].filter(Boolean).join("\n\n") };
+    return { cantidad: d.productivity ?? 0, texto: [d.productivity === null ? "Hoy no registraste actividad medible. Mañana es otra oportunidad." : `Productividad del día: ${d.productivity}%.`, ...d.factors.map((f) => `${f.label}: ${f.detail}`), d.doneToday.length ? `Completaste:\n${L(d.doneToday.map((t) => t.title))}` : "", d.overdue.length ? `Quedan ${count(d.overdue.length, "tarea vencida", "tareas vencidas")}.` : ""].filter(Boolean).join("\n\n") };
   },
   async sincronizar_correos(ctx) {
     if (!(await connected(ctx, "gmail"))) throw new AppError("Gmail no está conectado.");

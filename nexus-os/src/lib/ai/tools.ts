@@ -5,7 +5,7 @@ import { AppError } from "../errors";
 import * as data from "../data";
 import { finance } from "../finance";
 import { business, daySummary, planWeek } from "../insights";
-import { money } from "../money";
+import { count, money } from "../money";
 import { addDays, dayName, fmtDate, fmtDateTime, fmtTime, longDate, parts, relDay, today, toUtc } from "../time";
 import { recall, remember, searchKnowledge } from "./memory";
 import { fetchPublic, htmlToText } from "../net";
@@ -43,15 +43,16 @@ export const TOOLS = {
     description: "Agenda, tareas vencidas y de hoy, prioridades, pagos próximos, seguimientos y hábitos. Úsala para «¿qué tengo pendiente hoy?».",
     run: async (ctx) => {
       const d = await daySummary(ctx), o: string[] = [`**${longDate(d.day)}**`];
+      if (!d.events.length && !d.dueToday.length && d.priorities.length) o.push("Nada vence hoy ni tienes eventos en la agenda.");
       if (d.events.length) o.push("**Agenda**\n" + L(d.events.map((e) => `${e.all_day ? "Todo el día" : `${fmtTime(e.starts_at)}–${fmtTime(e.ends_at)}`} · ${e.title}${e.location ? ` (${e.location})` : ""}`)));
-      if (d.priorities.length) o.push("**Lo más importante**\n" + L(d.priorities.slice(0, 6).map((p) => `${p.title}: ${p.reason}`)));
+      if (d.priorities.length) o.push(`**${d.dueToday.length ? "Lo más importante" : "Lo que conviene adelantar"}**\n` + L(d.priorities.slice(0, 6).map((p) => `${p.title}: ${p.reason}`)));
       const rest = d.dueToday.filter((t) => !d.priorities.slice(0, 6).some((p) => p.id === t.id));
       if (rest.length) o.push("**También vence hoy**\n" + L(rest.map((t) => t.title)));
       if (d.payments.length) o.push("**Pagos de la semana**\n" + L(d.payments.map((p) => `${p.name}: ${money(p.amount)}, ${p.days < 0 ? "vencido " : ""}${relDay(p.day)}`)));
       const h = d.habits.filter((x) => !x.doneToday);
       if (h.length) o.push(`**Hábitos por cumplir:** ${h.map((x) => x.name).join(", ")}`);
       if (d.mails.length) o.push(`**Correos importantes sin leer:** ${d.mails.length}`);
-      if (o.length === 1) o.push(d.openTasks ? `No tienes nada con fecha para hoy. Hay ${d.openTasks} tarea(s) abiertas sin urgencia.` : "No tienes nada pendiente registrado para hoy.");
+      if (o.length === 1) o.push(d.openTasks ? `No tienes nada con fecha para hoy. Hay ${count(d.openTasks, "tarea abierta", "tareas abiertas")} sin urgencia.` : "No tienes nada pendiente registrado para hoy.");
       return { text: o.join("\n\n"), link: "/" };
     },
   }),
@@ -107,7 +108,7 @@ export const TOOLS = {
       if (!a.aplicar) return { text: `Propuesta del ${p.range}:\n\n${body}\n\nDi «aplica el plan» para crear estos bloques en tu calendario.`, link: "/calendario" };
       await as(ctx, async (tx) => { for (const x of p.plan) await tx`insert into nexus.events (title, starts_at, ends_at, category, source, external_id) values (${x.title}, ${x.startsAt}, ${x.endsAt}, 'trabajo', 'plan', ${x.id}) on conflict (user_id, is_demo, source, external_id) where external_id is not null do update set starts_at = excluded.starts_at, ends_at = excluded.ends_at`; });
       await audit(ctx, "planificar", "events", null, { bloques: p.plan.length });
-      return { text: `Listo, creé ${p.plan.length} bloque(s) en tu calendario:\n\n${body}`, link: "/calendario" };
+      return { text: `Listo, creé ${count(p.plan.length, "bloque")} en tu calendario:\n\n${body}`, link: "/calendario" };
     },
   }),
   registrar_movimiento: tool({

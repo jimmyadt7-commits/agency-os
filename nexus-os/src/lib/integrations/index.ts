@@ -1,3 +1,4 @@
+import { count } from "../money";
 import { as, audit, type Ctx, type Row } from "../db";
 import { openJson, sealJson } from "../crypto";
 import { AppError } from "../errors";
@@ -94,7 +95,7 @@ const APIS: Record<string, Api> = {
   },
   metricool: (() => {
     const get = (c: C) => api<Row[]>(`${up("metricool", "https://app.metricool.com")}/api/admin/simpleProfiles?userId=${encodeURIComponent(c.user_id!)}`, { headers: { "x-mc-auth": c.token! } });
-    return { test: async (c: C) => `${(await get(c)).length} marca(s)`, sync: async (_x: Ctx, c: C) => { const r = await get(c); return { count: r.length, data: r.map((b) => ({ title: b.label ?? b.title ?? String(b.id), url: b.url, detail: ["instagram", "facebook", "tiktok", "linkedinCompany", "twitter", "youtube"].filter((k) => b[k]).join(", ") })) }; } };
+    return { test: async (c: C) => count((await get(c)).length, "marca"), sync: async (_x: Ctx, c: C) => { const r = await get(c); return { count: r.length, data: r.map((b) => ({ title: b.label ?? b.title ?? String(b.id), url: b.url, detail: ["instagram", "facebook", "tiktok", "linkedinCompany", "twitter", "youtube"].filter((k) => b[k]).join(", ") })) }; } };
   })(),
   agency_os: (() => {
     const names = (c: C) => { const t = (c.tables ?? "").split(",").map((x) => x.trim()).filter(Boolean); if (!t.length || t.some((x) => !/^\w+$/.test(x))) throw new AppError("Escribe los nombres de las tablas separados por comas"); return t; };

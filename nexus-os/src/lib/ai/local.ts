@@ -85,6 +85,7 @@ export function understand(input: string, now = today()): Intent | null {
   if (is(/(progreso|avance|como van).*(objetivos?|metas?)|mis (metas|objetivos)/)) return { tool: "progreso_objetivos", args: {} };
   if (is(/dispositivos?|computadora|servidor|cpu|memoria ram/) && is(/estado|como esta|muestra|temperatura|uso/)) return { tool: "estado_dispositivos", args: {} };
   // Acciones
+  if (is(/^(por favor )?(elimina|borra|quita)r? (la |el |mi )?(tarea|recordatorio|evento|nota|movimiento|gasto|ingreso)\s/)) { const m = t.match(/(tarea|recordatorio|evento|nota|movimiento|gasto|ingreso)/)![1]!, c = after(/(tarea|recordatorio|evento|nota|movimiento|gasto|ingreso)( de| llamad[oa]| titulad[oa])?:?\s/).replace(/["«»“”]/g, "").replace(/[\s.]+$/, ""); if (c) return { tool: "eliminar_registro", args: { tipo: m === "evento" ? "events" : m === "nota" ? "notes" : /tarea|recordatorio/.test(m) ? "tasks" : "transactions", titulo: c } }; }
   if (is(/^(complete|completa|termine|marca|ya hice|finalice|listo:?)\s/)) { const c = after(/^(complete|completa|termine|marca|ya hice|finalice|listo:?)( como hecha| la tarea| de| con)*( la tarea)?/).replace(/\s+(como )?(hecha|completada|lista|terminada)$/i, "").replace(/["«»]/g, ""); if (c) return { tool: "completar_tarea", args: { titulo: c } }; }
   if (is(/^(crea|agrega|anade|nueva|apunta|anota)( una| la)? tarea/)) { const w = parseWhen(after(/tarea:?( de| para)?/), now); if (w.rest) return { tool: "crear_tarea", args: { titulo: cap(w.rest), fecha: w.day, hora: w.time, prioridad: is(/urgente/) ? 4 : is(/importante/) ? 3 : 2, ambito: is(/cliente|agencia|negocio/) ? "negocio" : "personal" } }; }
   if (is(/^(agenda|agendame|programa|crea un evento|crea una reunion|agrega al calendario|agrega un evento)/)) { const w = parseWhen(after(/^(agenda|agendame|programa|crea un evento|crea una reunion|agrega al calendario|agrega un evento)( una| un)?/), now); if (w.rest) return { tool: "crear_evento", args: { titulo: cap(w.rest), fecha: w.day ?? now, hora: w.time } }; }
@@ -106,6 +107,7 @@ export const HELP = `Puedo ayudarte sin conexión a una IA con instrucciones com
 - Organiza mi semana
 - ¿Qué puedo hacer hoy para generar ingresos?
 - Recuérdame pagar una deuda el viernes
+- Elimina la tarea Llamar al banco (siempre te pide aprobación)
 
 Para conversar libremente, analizar documentos o imágenes, conecta un proveedor en **Ajustes › Inteligencia artificial**. Ollama es gratuito y corre en tu computadora.`;
 export const hourNow = () => parts().h;
