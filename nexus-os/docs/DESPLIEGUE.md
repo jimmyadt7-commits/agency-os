@@ -2,16 +2,26 @@
 
 Nada de esto se ha ejecutado en tus cuentas.
 
-## Opción recomendada: tu computadora y un túnel (Q0)
+## Opción recomendada: tu computadora y Tailscale (Q0)
 
-1. `npm run setup && docker compose up -d --build`
-2. En Cloudflare, con un dominio tuyo: **Zero Trust › Networks › Tunnels**, crea un túnel. Agrega un nombre público, por ejemplo `nexus.tudominio.com`, que apunte a `http://app:3000`.
-3. En `.env` pon `APP_URL=https://nexus.tudominio.com` y `CLOUDFLARE_TUNNEL_TOKEN=…`
-4. `docker compose --profile tunel up -d`
+Pasos en el [README](../README.md#usarlo-en-el-teléfono). No necesita dominio ni instalar Tailscale en la computadora: corre como un contenedor más.
 
-El túnel sale de tu equipo: no abres puertos en el router y n8n u Ollama siguen siendo privados. Tu computadora debe estar encendida. Para una segunda barrera, agrega una política de Cloudflare Access con tu correo; en ese caso excluye `/api/hooks/*` y `/api/devices/ingest`, que usan su propia clave.
+- `TELEFONO.cmd` conecta el contenedor a tu red, publica NEXUS sólo dentro de ella y ajusta `APP_URL` en `.env`. Puedes repetirlo sin perder datos.
+- En la computadora, `http://localhost:3000` sigue funcionando. Tendrás que iniciar sesión otra vez.
+- El nombre `nexus.….ts.net` aparece en los registros públicos de certificados, aunque nadie fuera de tu red puede abrirlo.
+- Las claves de los dispositivos de Tailscale caducan. Para no repetir el paso, abre el equipo `nexus` en la consola y elige **Disable key expiry**.
+- Los webhooks que vienen de internet no llegan por esta vía. Las automatizaciones por horario, sí.
+- Para dejar de usarlo: `docker compose --profile telefono down telefono`, y en `.env` vuelve a `APP_URL=http://localhost:3000` y quita `COMPOSE_PROFILES`.
 
-Cambiar `APP_URL` después de registrar passkeys obliga a registrarlas de nuevo, porque quedan ligadas al dominio.
+## Pública, con tu dominio: túnel de Cloudflare (Q0 más el dominio)
+
+1. En Cloudflare: **Zero Trust › Networks › Tunnels**, crea un túnel. Agrega un nombre público, por ejemplo `nexus.tudominio.com`, que apunte a `http://app:3000`.
+2. En `.env` pon `APP_URL=https://nexus.tudominio.com`, `CLOUDFLARE_TUNNEL_TOKEN=…` y `COMPOSE_PROFILES=tunel`.
+3. `docker compose up -d`
+
+No abres puertos en el router y n8n u Ollama siguen siendo privados. Como la dirección es pública, agrega una política de Cloudflare Access con tu correo y excluye `/api/hooks/*` y `/api/devices/ingest`, que usan su propia clave.
+
+Cambiar `APP_URL` después de registrar passkeys obliga a registrarlas de nuevo.
 
 ## Siempre encendido: servidor con Docker y Supabase
 
@@ -26,13 +36,11 @@ Si el servicio se duerme sin visitas, un programador externo puede llamar cada m
 
 ## Por qué no Cloudflare Workers directamente
 
-Workers no comparte conexiones de PostgreSQL entre peticiones, y NEXUS mantiene una para tiempo real. Además, verificar la contraseña con scrypt supera el tiempo de CPU del plan gratuito. El túnel da el mismo resultado sin costo y sin debilitar la seguridad.
+Workers no comparte conexiones de PostgreSQL entre peticiones, y NEXUS mantiene una para tiempo real. Además, verificar la contraseña con scrypt supera el tiempo de CPU del plan gratuito. Con Tailscale o el túnel obtienes el mismo resultado sin costo y sin debilitar la seguridad.
 
 ## Actualizar
 
-```bash
-git pull && docker compose up -d --build
-```
+Descarga el ZIP nuevo, copia dentro tu archivo `.env` y ejecuta otra vez el instalador. Los datos viven en volúmenes de Docker, no en la carpeta. Con git: `git pull && docker compose up -d --build`.
 
 ## Recuperar
 

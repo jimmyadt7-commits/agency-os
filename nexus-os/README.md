@@ -6,24 +6,31 @@ Es independiente del resto de este repositorio. No lee ni modifica tu Agency OS 
 
 ## Instalar en tu computadora
 
-Necesitas [Docker Desktop](https://www.docker.com/products/docker-desktop/) y Node.js 22 o superior.
+Sólo necesitas [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
-```bash
-cd nexus-os
-npm run setup                  # crea .env con claves aleatorias
-docker compose up -d --build   # base de datos y aplicación
-```
+1. Descarga el proyecto: [archivo ZIP](https://github.com/jimmyadt7-commits/agency-os/archive/refs/heads/claude/blissful-ritchie-4phkwv.zip). Descomprímelo y abre la carpeta `nexus-os`.
+2. **Windows:** doble clic en `INSTALAR.cmd`. Si Windows pregunta, elige «Más información» y «Ejecutar de todas formas». **macOS o Linux:** `sh instalar.sh`.
+3. Se abre <http://localhost:3000>. Crea tu cuenta.
 
-Abre <http://localhost:3000> y crea tu cuenta. Guarda `NEXUS_MASTER_KEY` (está en `.env`) en un lugar seguro: sin ella no se abren las credenciales guardadas ni los respaldos.
+Guarda una copia del archivo `.env` en un lugar seguro. Contiene `NEXUS_MASTER_KEY`: sin ella no se abren las credenciales guardadas ni los respaldos.
 
-Para instalarla como aplicación en Windows o Android, usa «Instalar» en el menú del navegador. En el teléfono hace falta una dirección `https`: mira [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
+Para que arranque solo, activa en Docker Desktop **Settings › General › Start Docker Desktop when you sign in**.
+
+### Usarlo en el teléfono
+
+1. Crea una cuenta gratuita en [Tailscale](https://login.tailscale.com). En su consola, sección **DNS**, activa **MagicDNS** y **HTTPS Certificates**.
+2. En la computadora: doble clic en `TELEFONO.cmd` (o `sh telefono.sh`) y abre el enlace que aparece para entrar.
+3. En el teléfono instala Tailscale, entra con la misma cuenta y abre la dirección `https://nexus.….ts.net` que te mostró el paso 2.
+4. En Chrome, menú **Instalar aplicación**.
+
+Sólo tus dispositivos llegan a esa dirección; no queda publicada en internet. La computadora debe estar encendida. Hazlo antes de registrar passkeys, porque quedan ligadas a la dirección.
 
 ### Desarrollo
 
 ```bash
 npm install
 npm run setup
-docker compose up -d db        # o tu propio PostgreSQL 15+ con pgvector
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db
 npm run db:migrate
 npm run dev
 ```

@@ -6,7 +6,8 @@ Precios de referencia de diciembre de 2026 en los modelos de Claude. Para los de
 |---|---|
 | Código y bibliotecas | Q0, código abierto |
 | PostgreSQL y aplicación en tu computadora | Q0, más electricidad |
-| Túnel de Cloudflare | Q0; el dominio es aparte |
+| Tailscale, plan personal | Q0 |
+| Túnel de Cloudflare (alternativa) | Q0; el dominio es aparte |
 | Supabase | Q0 dentro del plan gratuito, que pausa proyectos inactivos |
 | Motor local del asistente | Q0 |
 | Ollama | Q0, necesita memoria y preferiblemente GPU |

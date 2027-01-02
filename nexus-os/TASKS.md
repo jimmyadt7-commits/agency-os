@@ -13,9 +13,11 @@ Documento vivo. Si se corta el contexto, continuar por la primera casilla sin ma
 - [x] 9. Revisión visual en PC y teléfono
 - [x] 10. Docker, respaldos y documentación
 
+- [x] 11. Instalador de doble clic y acceso privado desde el teléfono
+
 ## Requiere al propietario
 
-- [ ] Elegir dónde vivirá y autorizar el despliegue ([opciones](docs/DESPLIEGUE.md))
+- [ ] Ejecutar `INSTALAR.cmd` y `TELEFONO.cmd` en la PC propia ([pasos](README.md))
 - [ ] Credenciales de cada integración ([lista](docs/INTEGRACIONES.md)) y prueba contra el servicio real
 - [ ] Proveedor de IA y presupuesto, u Ollama local
 - [ ] URL y clave de lectura de la base del CRM de Agency OS
