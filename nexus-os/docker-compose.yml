@@ -1,4 +1,4 @@
-# NEXUS OS local. Uso: npm run setup && docker compose up -d --build
+# NEXUS OS local. Windows: doble clic en INSTALAR.cmd. macOS y Linux: sh instalar.sh
 # Los puertos sólo escuchan en este equipo (127.0.0.1).
 name: nexus-os
 services:
@@ -7,10 +7,9 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: nexus
-      POSTGRES_PASSWORD: ${NEXUS_DB_PASSWORD:?Ejecuta primero «npm run setup»}
+      POSTGRES_PASSWORD: ${NEXUS_DB_PASSWORD:?Ejecuta primero el instalador}
       POSTGRES_DB: nexus
     volumes: [db:/var/lib/postgresql/data]
-    ports: ["127.0.0.1:${NEXUS_DB_PORT:-5432}:5432"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U nexus"]
       interval: 5s
@@ -28,12 +27,26 @@ services:
       NEXUS_SETUP_TOKEN: ${NEXUS_SETUP_TOKEN:-}
       NEXUS_CRON_SECRET: ${NEXUS_CRON_SECRET:-}
     volumes: [data:/data]
-    ports: ["127.0.0.1:3000:3000"]
+    ports: ["127.0.0.1:${NEXUS_PORT:-3000}:3000"]
     # Permite alcanzar n8n, Ollama o ComfyUI de este equipo como http://host.docker.internal:PUERTO
     extra_hosts: ["host.docker.internal:host-gateway"]
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
-  # Acceso desde el teléfono sin abrir puertos del router. Uso: docker compose --profile tunel up -d
+  # Teléfono: red privada de Tailscale, sólo tus dispositivos. Lo configura TELEFONO.cmd o telefono.sh
+  telefono:
+    image: tailscale/tailscale:v1.104.7
+    profiles: [telefono]
+    restart: unless-stopped
+    entrypoint: [tailscaled, --tun=userspace-networking, --statedir=/var/lib/tailscale, --socket=/var/run/tailscale/tailscaled.sock]
+    volumes: [telefono:/var/lib/tailscale]
+    healthcheck:
+      test: ["CMD", "test", "-S", "/var/run/tailscale/tailscaled.sock"]
+      interval: 2s
+      retries: 20
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    depends_on: [app]
+  # Alternativa pública con dominio propio en Cloudflare. Uso: docker compose --profile tunel up -d
   tunel:
     image: cloudflare/cloudflared:2026.12.2
     profiles: [tunel]
@@ -45,3 +58,4 @@ services:
 volumes:
   db:
   data:
+  telefono:

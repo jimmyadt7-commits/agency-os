@@ -11,5 +11,5 @@ console.log(`Listo: .env creado con claves nuevas.
 
 Guarda una copia de NEXUS_MASTER_KEY en un lugar seguro: sin ella no se pueden abrir credenciales ni respaldos.
 
-Con Docker:       docker compose up -d --build   y abre http://localhost:3000
-Sin Docker:       docker compose up -d db (o tu PostgreSQL), npm run db:migrate, npm run build, npm start`);
+Con Docker:   docker compose up -d --build   y abre http://localhost:3000
+Desarrollo:   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db, npm run db:migrate, npm run dev`);

@@ -1,14 +1,12 @@
-!.env.example
+# El orden importa: la excepción va después de la regla.
+/node_modules/
+/.next/
+/.open-next/
+/.wrangler/
+/backups/
+/test-results/
+/next-env.d.ts
 *.tsbuildinfo
 .env
 .env.*
-.next
-.open-next
-.open-next/
-.wrangler
-backups
-backups/
-next-env.d.ts
-node_modules
-test-results
-test-results/
+!.env.example
