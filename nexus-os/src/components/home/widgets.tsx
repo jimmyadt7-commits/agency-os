@@ -14,6 +14,14 @@ import { I, type IconName } from "../icons";
 import { Md } from "../md";
 import { useShell } from "../shell";
 import { Bar, Btn, Chip, Dots, Empty, Ico, Problem, Ring, Skel, useUI } from "../ui";
+/** Frase de agenda según la hora: lo que sigue, lo que está en curso o que ya terminó. */
+function agenda(events: Row[]) {
+  if (!events.length) return "Tu agenda está libre hoy.";
+  const now = Date.now(), timed = events.filter((e) => !e.all_day), next = timed.find((e) => +new Date(e.starts_at) > now), on = timed.find((e) => +new Date(e.starts_at) <= now && e.ends_at && +new Date(e.ends_at) > now), n = events.length === 1 ? "un evento" : `${events.length} eventos`;
+  if (next) return `Hoy tienes ${n}; el próximo es a las ${fmtTime(next.starts_at)}.`;
+  if (on) return `Estás en el último evento del día, hasta las ${fmtTime(on.ends_at!)}.`;
+  return timed.length ? "Ya terminaste la agenda de hoy." : `Hoy tienes ${n} de todo el día.`;
+}
 export type Dash = { day: DaySummary; fin: Finance; biz: Pick<Business, "pipeline" | "mrr" | "income" | "open" | "wonMonth">; xp: { total: number; level: number; from: number; to: number; pct: number; title: string }; streak: number; agents: Row[]; activity: Row[]; approvals: number; gmail: string | null; brief: { body: string; created_at: string } | null };
 type W = { l: string; icon: IconName; href?: string; w: number; h: number; minW?: number; minH?: number; C: (p: { d: Dash }) => ReactNode };
 const Line = ({ children, href, onClick }: { children: ReactNode; href?: string; onClick?: () => void }) => href ? <Link href={href} className="row -mx-2 px-2! py-2!">{children}</Link> : <div onClick={onClick} className="row -mx-2 px-2! py-2!">{children}</div>;
@@ -24,7 +32,7 @@ export const CheckBtn = ({ label, on, onClick }: { label: string; on?: boolean; 
 
 function Brief({ d }: { d: Dash }) {
   const a = useAssistant(), s = useShell(), x = d.day, f = d.fin, late = x.overdue.length, pay = x.payments.reduce((t, p) => t + p.amount, 0);
-  const auto = [x.events.length ? `Tienes ${x.events.length === 1 ? "un evento" : `${x.events.length} eventos`}${x.events.find((e) => !e.all_day) ? `, el primero a las ${fmtTime(x.events.find((e) => !e.all_day)!.starts_at)}` : ""}.` : "Tu agenda está libre hoy.", x.dueToday.length ? `${x.dueToday.length === 1 ? "Una tarea vence" : `${x.dueToday.length} tareas vencen`} hoy${late ? ` y ${late === 1 ? "una ya está vencida" : `${late} ya están vencidas`}` : ""}.` : x.openTasks ? `Nada vence hoy; hay ${x.openTasks} tareas abiertas.` : "No hay tareas pendientes.", ...(x.payments.length ? [`Esta semana toca pagar ${money(pay)}.`] : []), ...(x.priorities[0] ? [`Empieza por **${x.priorities[0].title}** (${x.priorities[0].reason}).`] : f.month.n ? [] : ["Registra tus primeros datos y este resumen cobrará vida."])].join(" ");
+  const auto = [agenda(x.events), x.dueToday.length ? `${x.dueToday.length === 1 ? "Una tarea vence" : `${x.dueToday.length} tareas vencen`} hoy${late ? ` y ${late === 1 ? "una ya está vencida" : `${late} ya están vencidas`}` : ""}.` : x.openTasks ? `Nada vence hoy; hay ${x.openTasks} tareas abiertas.` : "No hay tareas pendientes.", ...(x.payments.length ? [`Esta semana toca pagar ${money(pay)}.`] : []), ...(x.priorities[0] ? [`Empieza por **${x.priorities[0].title}** (${x.priorities[0].reason}).`] : f.month.n ? [] : ["Registra tus primeros datos y este resumen cobrará vida."])].join(" ");
   const fresh = d.brief && parts(d.brief.created_at).day === today(), ask = (t: string) => { s.setAssistant(true); a.send(t); };
   return <div className="flex h-full flex-col"><div className="text-[15px] leading-relaxed text-[#E3E6EE]"><Md>{fresh ? d.brief!.body : auto}</Md></div><div className="mt-auto flex flex-wrap gap-2 pt-4"><Btn sm icon="calendar" onClick={() => ask("Organiza mi semana.")}>Organizar semana</Btn><Btn sm icon="trend" onClick={() => ask("¿Qué puedo hacer hoy para generar ingresos?")}>Ideas de ingreso</Btn></div></div>;
 }

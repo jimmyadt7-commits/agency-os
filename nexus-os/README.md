@@ -50,6 +50,8 @@ Para explorar sin escribir datos reales, entra a **Ajustes › Datos › Modo de
 
 `Ctrl K` buscar y mandar · `Ctrl J` asistente · `Ctrl B` barra lateral
 
+Los selectores de fecha usan el formato del idioma de tu navegador: con español se ven como DD/MM/AAAA, igual que el resto de la interfaz.
+
 ## Documentación
 
 [Arquitectura](docs/ARQUITECTURA.md) · [Seguridad](docs/SEGURIDAD.md) · [Integraciones](docs/INTEGRACIONES.md) · [Despliegue](docs/DESPLIEGUE.md) · [Costos](docs/COSTOS.md) · [Esquema](docs/ESQUEMA.md) · [Pruebas](docs/PRUEBAS.md) · [Avance](TASKS.md)
