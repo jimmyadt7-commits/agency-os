@@ -33,6 +33,15 @@ services:
     extra_hosts: ["host.docker.internal:host-gateway"]
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
+  # Acceso desde el teléfono sin abrir puertos del router. Uso: docker compose --profile tunel up -d
+  tunel:
+    image: cloudflare/cloudflared:2026.12.2
+    profiles: [tunel]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on: [app]
 volumes:
   db:
   data:

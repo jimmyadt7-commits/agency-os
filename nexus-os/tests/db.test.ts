@@ -84,8 +84,15 @@ describe("respaldo y borrado", () => {
   it("restaura exactamente lo respaldado", async () => {
     const before = await data.list(a, "debts"), k = await backup(a), { box } = await readBackup(a, k.id); expect(box.includes(Buffer.from("Prueba"))).toBe(false);
     for (const t of await data.list(a, "tasks")) await data.remove(a, "tasks", t.id); const r = await restore(a.userId, box); expect(r.rows).toBe(k.rows); expect((await data.list(a, "tasks")).length).toBeGreaterThan(0); expect((await data.list(a, "debts")).map((d) => [d.id, d.balance])).toEqual(before.map((d) => [d.id, d.balance]));
-    await expect(restore(b.userId, box)).rejects.toThrow("descifrar");
+    await expect(restore(b.userId, box)).rejects.toThrow("otra cuenta");
   });
   it("la exportación no incluye credenciales", async () => expect(JSON.stringify(await exportJson(a.userId))).not.toMatch(/password_hash|token_hash|"secret"/));
   it("borrar la demostración deja intacto lo real", async () => { const n = (await data.list(a, "tasks")).length; await purgeDemo(a.userId); expect(await data.list(demo, "tasks")).toHaveLength(0); expect((await data.list(a, "tasks")).length).toBe(n); });
+});
+describe("instalación nueva", () => {
+  it("la cuenta recién creada recupera un respaldo de otra instalación", async () => {
+    const { sql } = await import("../src/lib/db"), [u] = await sql`select password_hash from nexus.users where id = ${a.userId}`, k = await backup(a), { box } = await readBackup(a, k.id), n = (await data.list(a, "tasks")).length;
+    await sql`delete from nexus.users`; const id = crypto.randomUUID(); await sql`insert into nexus.users (id, email, name, password_hash) values (${id}, 'nueva@nexus.local', 'Nueva', ${u!.password_hash})`;
+    const r = await restore(id, box); expect(r.userId).toBe(a.userId); expect((await data.list(a, "tasks")).length).toBe(n); expect((await sql`select id, email from nexus.users`).map((x) => [x.id, x.email])).toEqual([[a.userId, "nueva@nexus.local"]]);
+  });
 });

@@ -12,6 +12,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "e2e": "node e2e/nexus.mjs",
     "db:migrate": "node scripts/migrate.mjs",
     "db:docs": "node scripts/schema-docs.mjs",
     "worker": "tsx scripts/worker.ts",

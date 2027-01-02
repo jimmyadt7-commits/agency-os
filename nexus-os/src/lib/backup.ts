@@ -6,10 +6,11 @@ import { open, seal, sha256 } from "./crypto";
 import { as, sql, type Ctx, type Row } from "./db";
 import { env } from "./env";
 import { AppError } from "./errors";
+import { enqueue } from "./jobs";
 import { parts } from "./time";
 
-const KEEP = 14, SKIP = ["backups", "jobs", "challenges", "sessions", "attempts"];
-const aad = (u: string) => `respaldo:${u}`;
+const KEEP = 14, SKIP = ["backups", "jobs", "challenges", "sessions", "passkeys", "attempts"];
+const AAD = "respaldo:v1";
 /** Tablas del usuario en orden de dependencias. */
 async function tables(): Promise<{ name: string; generated: string[] }[]> {
   const ts = await sql`select c.table_name as name from information_schema.columns c where c.table_schema = 'nexus' and c.column_name = 'user_id' and c.table_name <> '_base'`;
@@ -27,7 +28,7 @@ export async function dump(userId: string) {
   return { rows, body: { version: 1, at: new Date().toISOString(), user: u?.r as Row, data } };
 }
 export async function backup(ctx: Ctx) {
-  const d = await dump(ctx.userId), box = seal(gzipSync(JSON.stringify(d.body)), aad(ctx.userId)), p = parts();
+  const d = await dump(ctx.userId), box = seal(gzipSync(JSON.stringify(d.body)), AAD), p = parts();
   let file: string | null = `nexus-${p.day}-${p.time.replace(":", "")}-${sha256(box).slice(0, 8)}.nxb`, content: Buffer | null = null;
   try { await mkdir(env.backupDir, { recursive: true, mode: 0o700 }); await writeFile(join(env.backupDir, file), box, { mode: 0o600 }); }
   catch { file = null; content = box; } // sin disco (serverless): se guarda en la base de datos
@@ -46,9 +47,19 @@ export async function readBackup(ctx: Ctx, id: string) {
 /** Restaura reemplazando todos los datos del usuario, en una sola transacción. */
 export async function restore(userId: string, box: Buffer) {
   let body: Awaited<ReturnType<typeof dump>>["body"];
-  try { body = JSON.parse(gunzipSync(open(box, aad(userId))).toString("utf8")); } catch { throw new AppError("No se pudo descifrar: la clave maestra o la cuenta no corresponden a este respaldo"); }
+  try { body = JSON.parse(gunzipSync(open(box, AAD)).toString("utf8")); } catch { throw new AppError("No se pudo descifrar: el archivo no es un respaldo de NEXUS o se creó con otra clave maestra"); }
+  const owner = body.user.id as string;
+  // En una instalación nueva la cuenta toma la identidad del respaldo: las credenciales están cifradas para ella.
+  const adopt = owner !== userId;
+  if (adopt && (await sql`select count(*)::int as n from nexus.users`)[0]!.n !== 1) throw new AppError("Este respaldo pertenece a otra cuenta", 403);
   const ts = await tables(); let rows = 0;
   await sql.begin(async (tx) => {
+    if (adopt) {
+      const [me] = await tx`select * from nexus.users where id = ${userId}`; await tx`update nexus.users set email = ${`anterior:${userId}`} where id = ${userId}`;
+      await tx`insert into nexus.users (id, email, name, password_hash) values (${owner}, ${me!.email}, ${me!.name}, ${me!.password_hash})`;
+      for (const t of ["sessions", "passkeys"]) await tx`update ${tx(`nexus.${t}`)} set user_id = ${owner} where user_id = ${userId}`;
+      await tx`delete from nexus.users where id = ${userId}`; userId = owner;
+    }
     for (const t of [...ts].reverse()) await tx`delete from ${tx(`nexus.${t.name}`)} where user_id = ${userId}`;
     for (const t of ts) {
       const xs = ((body.data[t.name] ?? []) as Row[]).filter((r) => r.user_id === userId).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
@@ -61,7 +72,9 @@ export async function restore(userId: string, box: Buffer) {
     for (const d of (body.data.debts ?? []) as Row[]) await tx`update nexus.debts set balance = ${d.balance}, status = ${d.status} where id = ${d.id} and user_id = ${userId}`;
     await tx`update nexus.users set settings = ${tx.json(body.user.settings)}, name = ${body.user.name} where id = ${userId}`;
   });
-  return { rows, at: body.at };
+  // La cola no se respalda: se reprograman los recordatorios que aún no vencen.
+  for (const t of await sql`select id, is_demo, remind_at from nexus.tasks where user_id = ${userId} and status <> 'hecha' and remind_at > now()`) await enqueue({ userId, demo: t.is_demo }, "recordatorio", { taskId: t.id }, { runAt: new Date(t.remind_at), dedupe: `tarea:${t.id}` });
+  return { rows, at: body.at, userId };
 }
 const SECRET = ["secret", "token_hash", "webhook_hash", "password_hash", "public_key", "embedding"];
 /** Exportación legible del espacio real, sin credenciales ni huellas. */

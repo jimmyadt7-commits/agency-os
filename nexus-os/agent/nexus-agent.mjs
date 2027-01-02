@@ -26,7 +26,7 @@ async function ram() {
 async function disks() {
   if (win) { const t = await ps("Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | Select-Object DeviceID,Size,FreeSpace | ConvertTo-Json -Compress"); try { return [JSON.parse(t)].flat().filter((d) => d.Size).map((d) => ({ name: d.DeviceID, pct: pct((1 - d.FreeSpace / d.Size) * 100), free_gb: Math.round(d.FreeSpace / 2 ** 30) })); } catch { return []; } }
   const seen = new Set();
-  return (await out("df", ["-kP"])).split("\n").slice(1).map((l) => l.trim().split(/\s+/)).filter((c) => c.length >= 6 && c[0].startsWith("/dev/") && !/^\/(boot|snap|System\/Volumes\/(?!Data))/.test(c[5]) && !seen.has(c[0]) && seen.add(c[0])).slice(0, 8).map((c) => ({ name: c.slice(5).join(" "), pct: Number(c[4].replace("%", "")), free_gb: Math.round(Number(c[3]) / 2 ** 20) }));
+  return (await out("df", ["-kP"])).split("\n").slice(1).map((l) => l.trim().split(/\s+/)).filter((c) => c.length >= 6 && c[0].startsWith("/dev/") && !/^\/(boot|snap|System\/Volumes\/(?!Data))/.test(c[5]) && Number(c[1]) > 4e6 && !seen.has(c[0]) && seen.add(c[0])).slice(0, 8).map((c) => ({ name: c.slice(5).join(" "), pct: Number(c[4].replace("%", "")), free_gb: Math.round(Number(c[3]) / 2 ** 20) }));
 }
 async function gpu() {
   const g = (await out("nvidia-smi", ["--query-gpu=utilization.gpu,temperature.gpu,name", "--format=csv,noheader,nounits"])).trim().split("\n")[0]?.split(",").map((x) => x.trim());
